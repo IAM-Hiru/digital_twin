@@ -10,6 +10,10 @@ if (Capacitor.isNativePlatform()) {
   if (Capacitor.getPlatform() === "android") {
     StatusBar.setBackgroundColor({ color: "#0B0C0E" }).catch(() => {});
   }
+} else if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
 }
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
