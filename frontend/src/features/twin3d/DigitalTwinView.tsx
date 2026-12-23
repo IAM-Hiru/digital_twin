@@ -78,7 +78,9 @@ export const DigitalTwinView: React.FC = () => {
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>("iso");
   const [resetSignal, setResetSignal] = useState(0);
   const [standaloneMode, setStandaloneMode] = useState(false);
-  const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [inspectorOpen, setInspectorOpen] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
+  );
   const [batchBusy, setBatchBusy] = useState(false);
 
   const selectedRoom = useMemo(
@@ -137,13 +139,13 @@ export const DigitalTwinView: React.FC = () => {
   };
 
   const containerClass = standaloneMode
-    ? "fixed inset-0 z-50 flex h-screen w-screen overflow-hidden bg-[#08090B]"
-    : "relative flex h-full min-h-[640px] w-full overflow-hidden bg-[#08090B]";
+    ? "fixed inset-0 z-50 flex h-screen w-screen flex-col overflow-hidden bg-[#08090B] lg:flex-row"
+    : "relative flex h-full min-h-[calc(100vh-4.5rem)] w-full flex-col overflow-hidden bg-[#08090B] lg:flex-row";
 
   return (
     <div className={containerClass}>
       {/* Full-Bleed Interactive 3D Viewport */}
-      <div className="relative flex-1 overflow-hidden touch-none">
+      <div className="relative min-h-[55vh] flex-1 overflow-hidden touch-none">
         <SceneErrorBoundary>
           <BuildingScene
             rooms={rooms}
@@ -332,7 +334,7 @@ export const DigitalTwinView: React.FC = () => {
         </div>
 
         {/* Bottom-Center Floating Camera & Standalone Building Operations Dock */}
-        <div className="pointer-events-auto absolute bottom-3.5 left-1/2 flex -translate-x-1/2 flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#101216]/90 px-3 py-1.5 shadow-float backdrop-blur-md">
+        <div className="pointer-events-auto absolute bottom-3 left-1/2 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#101216]/90 px-2.5 py-1.5 shadow-float backdrop-blur-md">
           {(
             [
               ["iso", "Iso"],
@@ -421,7 +423,7 @@ export const DigitalTwinView: React.FC = () => {
 
       {/* Collapsible Floating/Docked Right Zone Command Inspector */}
       {inspectorOpen && (
-        <aside className="flex w-full shrink-0 flex-col border-t border-white/[0.08] bg-[#101216]/95 backdrop-blur-md lg:w-[360px] lg:border-t-0 lg:border-l">
+        <aside className="flex max-h-[42vh] w-full shrink-0 flex-col border-t border-white/[0.08] bg-[#101216]/95 backdrop-blur-md lg:max-h-none lg:w-[360px] lg:border-t-0 lg:border-l">
           <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
             <div>
               <div className="font-display text-xs font-semibold uppercase tracking-[0.09em] text-zinc-200">
@@ -431,7 +433,16 @@ export const DigitalTwinView: React.FC = () => {
                 {selectedRoom ? `${selectedRoom.id} · Floor ${selectedRoom.floor}` : "Click a 3D zone"}
               </div>
             </div>
-            {selectedRoom && <StatusBadge status={selectedRoom.status} />}
+            <div className="flex items-center gap-2">
+              {selectedRoom && <StatusBadge status={selectedRoom.status} />}
+              <button
+                onClick={() => setInspectorOpen(false)}
+                className="rounded border border-white/[0.1] p-1 text-zinc-400 hover:text-zinc-100 lg:hidden"
+                aria-label="Close inspector"
+              >
+                <PanelRightClose className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
 
           {selectedRoom ? (

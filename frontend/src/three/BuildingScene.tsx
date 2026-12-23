@@ -71,8 +71,9 @@ const CameraController: React.FC<{
   resetSignal: number;
 }> = ({ activeFloor, explodeGap, cameraPreset, selectedRoom, autoOrbit, resetSignal }) => {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  const { camera } = useThree();
-  const targetPos = useRef(new THREE.Vector3(24, 18, 25));
+  const { camera, size } = useThree();
+  const isCompactViewport = size.width < 640;
+  const targetPos = useRef(new THREE.Vector3(isCompactViewport ? 34 : 24, isCompactViewport ? 24 : 18, isCompactViewport ? 35 : 25));
   const targetLook = useRef(new THREE.Vector3(0, 5.5, 0));
   const animating = useRef(false);
   const selectedRoomRef = useRef<Room | null>(selectedRoom);
@@ -125,15 +126,17 @@ const CameraController: React.FC<{
     }
 
     if (activeFloor === "all") {
-      targetPos.current.set(24, 18 + gap * 1.35, 25);
+      const scale = isCompactViewport ? 1.42 : 1.0;
+      targetPos.current.set(24 * scale, (18 + gap * 1.35) * scale, 25 * scale);
       targetLook.current.set(0, 5.5 + gap, 0);
     } else {
+      const scale = isCompactViewport ? 1.32 : 1.0;
       const yCenter = (activeFloor - 1) * (4.0 + gap) + 1.8;
-      targetPos.current.set(17, yCenter + 11.5, 18);
+      targetPos.current.set(17 * scale, yCenter + 11.5 * scale, 18 * scale);
       targetLook.current.set(0, yCenter, 0);
     }
     animating.current = true;
-  }, [activeFloor, cameraPreset, selectedRoomId, resetSignal]);
+  }, [activeFloor, cameraPreset, selectedRoomId, resetSignal, isCompactViewport]);
 
   useFrame((_, delta) => {
     if (!animating.current || !controlsRef.current) return;
@@ -155,8 +158,9 @@ const CameraController: React.FC<{
       autoRotate={autoOrbit}
       autoRotateSpeed={0.7}
       minDistance={8}
-      maxDistance={60}
+      maxDistance={75}
       maxPolarAngle={Math.PI / 2 - 0.04}
+      touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
       onStart={() => {
         animating.current = false;
       }}
@@ -585,12 +589,14 @@ export const BuildingScene: React.FC<BuildingSceneProps> = ({
   const totalEnergyKw = useMemo(() => rooms.reduce((acc, r) => acc + r.energy_kw, 0), [rooms]);
 
   const bgColor = daylight ? "#161920" : "#08090B";
+  const initialCamPos: [number, number, number] =
+    typeof window !== "undefined" && window.innerWidth < 640 ? [34, 24, 35] : [24, 18, 25];
 
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: [24, 18, 25], fov: 42, near: 0.2, far: 200 }}
+      camera={{ position: initialCamPos, fov: 44, near: 0.2, far: 200 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
       <color attach="background" args={[bgColor]} />

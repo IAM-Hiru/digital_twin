@@ -1,0 +1,10 @@
+{
+  "name": "Apex TwinBMS — Smart Building Digital Twin",
+  "short_name": "Apex TwinBMS",
+  "description": "Interactive 3D Smart Building Digital Twin & BMS Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0C0E",
+  "theme_color": "#0B0C0E",
+  "orientation": "any"
+}
