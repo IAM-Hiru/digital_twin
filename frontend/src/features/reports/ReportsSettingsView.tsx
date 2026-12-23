@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Database, Download, FileSpreadsheet, Printer, Save } from "lucide-react";
-import { api } from "../../services/api";
+import { Database, Download, FileSpreadsheet, Printer, Save, Server } from "lucide-react";
+import { api, getApiBaseUrl, setApiBaseUrl } from "../../services/api";
 import { useBuilding } from "../../store/BuildingContext";
 import type { BuildingSettings } from "../../types/bms";
 import { Panel, PanelHeader, SkeletonBlock } from "../../components/ui/Primitives";
@@ -118,6 +118,7 @@ export const SettingsView: React.FC = () => {
   const { pushToast, refreshDashboard } = useBuilding();
   const [settings, setSettings] = useState<BuildingSettings | null>(null);
   const [dbInfo, setDbInfo] = useState<{ mode: string; uri: string }>({ mode: "", uri: "" });
+  const [mobileApiUrl, setMobileApiUrl] = useState<string>(() => getApiBaseUrl());
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -240,6 +241,32 @@ export const SettingsView: React.FC = () => {
               Database Engine: {dbInfo.mode}
             </div>
             <div className="mt-1 text-[11px] text-zinc-400">{dbInfo.uri}</div>
+          </div>
+
+          <div className="rounded border border-white/[0.08] bg-[#15181E] p-3 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
+              <Server className="h-3.5 w-3.5 text-amber-300" />
+              Mobile / Remote Backend URL
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <input
+                type="url"
+                value={mobileApiUrl}
+                onChange={(e) => setMobileApiUrl(e.target.value)}
+                placeholder="https://your-backend.onrender.com (or blank for local proxy)"
+                className="flex-1 min-w-[200px] rounded border border-white/[0.1] bg-[#0E1013] px-2.5 py-1.5 font-mono text-xs text-zinc-100"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setApiBaseUrl(mobileApiUrl);
+                  window.location.reload();
+                }}
+                className="rounded border border-amber-400/40 bg-amber-400/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-400/25"
+              >
+                Apply & Reload
+              </button>
+            </div>
           </div>
         </Panel>
 

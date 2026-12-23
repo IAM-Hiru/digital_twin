@@ -10,10 +10,35 @@ import type {
   VirtualDevice,
 } from "../types/bms";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "";
+const API_OVERRIDE_KEY = "twinbms_api_base";
+
+export function getApiBaseUrl(): string {
+  try {
+    const saved = window.localStorage.getItem(API_OVERRIDE_KEY);
+    if (saved && saved.trim()) {
+      return saved.trim().replace(/\/+$/, "");
+    }
+  } catch {
+    // ignore storage restrictions
+  }
+  return (import.meta.env.VITE_API_BASE || "").replace(/\/+$/, "");
+}
+
+export function setApiBaseUrl(url: string): void {
+  try {
+    const clean = url.trim().replace(/\/+$/, "");
+    if (clean) {
+      window.localStorage.setItem(API_OVERRIDE_KEY, clean);
+    } else {
+      window.localStorage.removeItem(API_OVERRIDE_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
     headers: {
       "Content-Type": "application/json",
       ...(options?.headers || {}),
@@ -174,7 +199,7 @@ export const api = {
     }>(`/api/reports/${reportType}?format=json`),
 
   getReportCsvUrl: (reportType: "daily" | "weekly" | "monthly" | "environment") =>
-    `${API_BASE}/api/reports/${reportType}?format=csv`,
+    `${getApiBaseUrl()}/api/reports/${reportType}?format=csv`,
 
   getSettings: () =>
     request<{ settings: BuildingSettings; database_mode: string; database_uri: string }>("/api/settings"),
@@ -187,6 +212,11 @@ export const api = {
 };
 
 export function createTelemetryWebSocketUrl(): string {
+  const customBase = getApiBaseUrl();
+  if (customBase) {
+    const wsBase = customBase.replace(/^https:/i, "wss:").replace(/^http:/i, "ws:");
+    return `${wsBase}/ws/telemetry`;
+  }
   const wsOverride = import.meta.env.VITE_WS_URL;
   if (wsOverride) return wsOverride;
   const proto = window.location.protocol === "https:" ? "wss:" : "ws:";

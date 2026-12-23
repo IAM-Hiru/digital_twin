@@ -143,7 +143,7 @@ export const DigitalTwinView: React.FC = () => {
   return (
     <div className={containerClass}>
       {/* Full-Bleed Interactive 3D Viewport */}
-      <div className="relative flex-1 overflow-hidden">
+      <div className="relative flex-1 overflow-hidden touch-none">
         <SceneErrorBoundary>
           <BuildingScene
             rooms={rooms}
