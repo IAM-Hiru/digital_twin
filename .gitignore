@@ -1,0 +1,21 @@
+# Environment & secrets
+.env
+*.env.local
+backend/.env
+
+# Local fallback snapshots & runtime data
+backend/data/*.json
+backend/data/*.tmp
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+.DS_Store
